@@ -71,6 +71,7 @@
         '<div class="rank">' + esc(rankLine()) + '</div>' +
         '<div class="weather"><svg viewBox="0 0 32 32"><use href="#' + weatherIcon() + '"/></svg>' +
           esc(G.turn === A.T.WINTER ? 'Cold' : G.weather.label) + '</div>' +
+        '<button class="menubtn" id="btn-menu" aria-label="Menu">☰</button>' +
       '</div>' +
       '<div class="datebar">' + esc(A.TURNS[G.turn]) + ' — Year ' + G.year + '</div>' +
       '<div class="pills">' +
@@ -80,8 +81,7 @@
       '<div class="mitebar-wrap">Varroa' +
         '<div class="mitebar"><i style="width:' + G.mites + '%; background:' + miteColor() + '"></i></div>' +
         '<span>' + G.mites + '%</span>' +
-      '</div>' +
-      '<button class="menubtn" id="btn-menu">☰</button>';
+      '</div>';
     if (G.money !== lastMoney) bump('pill-money');
     if (kg !== lastHoney) bump('pill-honey');
     lastMoney = G.money; lastHoney = kg;
@@ -153,6 +153,27 @@
         '<div class="sbar"></div></div>';
     }
     html += '</div>';
+
+    // ledger + meadow
+    var next = A.RANKS[G.rankIdx + 1];
+    html += '<div class="ledger">Lifetime crop ' + Math.round(G.lifetimeKg) + 'kg · worth £' + A.apiaryValue(G) +
+      (next ? '<br>' + esc(next.name) + ' at ' + next.kg + 'kg' : '<br>Master Apiarist') + '</div>';
+    html += '<div class="meadow"><svg viewBox="0 0 340 46">' +
+      '<path d="M0 40 h340" stroke="#8a7855" stroke-width="1.2"/>' +
+      '<g stroke="#5a6a3a" stroke-width="1.6" fill="none">' +
+        '<path d="M28 40 q-2 -8 -6 -11 M28 40 q1 -9 5 -13 M28 40 q-4 -5 -9 -6"/>' +
+        '<path d="M96 40 q-2 -7 -5 -9 M96 40 q2 -8 5 -11"/>' +
+        '<path d="M175 40 q-2 -8 -6 -11 M175 40 q1 -9 5 -13"/>' +
+        '<path d="M248 40 q-2 -7 -5 -9 M248 40 q2 -8 5 -11 M248 40 q-4 -5 -8 -6"/>' +
+        '<path d="M316 40 q-2 -8 -6 -11 M316 40 q1 -9 4 -12"/>' +
+      '</g>' +
+      '<g>' +
+        '<circle cx="60" cy="24" r="4.5" fill="#b03f24" opacity="0.8"/><circle cx="60" cy="24" r="1.8" fill="#f0d99a"/><path d="M60 28 v12" stroke="#5a6a3a" stroke-width="1.4"/>' +
+        '<circle cx="214" cy="20" r="4.5" fill="#c9a227" opacity="0.85"/><circle cx="214" cy="20" r="1.8" fill="#7a5418"/><path d="M214 24 v16" stroke="#5a6a3a" stroke-width="1.4"/>' +
+        '<circle cx="290" cy="26" r="4" fill="#fffdf5" opacity="0.9" stroke="#8a7855" stroke-width="0.8"/><circle cx="290" cy="26" r="1.6" fill="#c9a227"/><path d="M290 30 v10" stroke="#5a6a3a" stroke-width="1.4"/>' +
+      '</g>' +
+      '<g transform="translate(134 12)"><ellipse cx="0" cy="0" rx="3" ry="2.2" fill="#c9a227" stroke="#2a1c0a" stroke-width="0.7"/><path d="M-1.4 -1.8 a2 1.4 0 1 1 0.2 -0.1 M1 -2 a2 1.4 0 1 1 0.2 -0.1" fill="#fffdf5" opacity="0.85"/><path d="M-1.2 -1.4 v2.8 M0.6 -1.6 v3" stroke="#2a1c0a" stroke-width="0.6"/></g>' +
+      '</svg></div>';
     mainEl.innerHTML = html;
 
     mainEl.querySelectorAll('.hivecard[data-hive]').forEach(function (el) {
@@ -172,10 +193,13 @@
 
   function renderNextBtn() {
     var nt = G.turn + 1 > A.T.WINTER ? A.T.MAR : G.turn + 1;
-    var label = A.TURNS[nt] + ' ▸';
-    if (G.gameOver) label = 'The end';
-    $('btn-next').textContent = label;
-    $('btn-next').disabled = G.gameOver && queue.length === 0;
+    var btn = $('btn-next');
+    if (G.gameOver) {
+      btn.innerHTML = '<span class="nx">The end</span>';
+    } else {
+      btn.innerHTML = '<span class="nx">Next ▸</span><span class="nm">' + esc(A.TURNS[nt]) + '</span>';
+    }
+    btn.disabled = G.gameOver && queue.length === 0;
   }
 
   function render() {
